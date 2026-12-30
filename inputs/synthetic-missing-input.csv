@@ -1,0 +1,4 @@
+sample_id,timestamp,sensor,value,threshold,status
+SYNTH-MISS-0001,2026-01-03T08:00:00Z,voltage,,60,open
+SYNTH-MISS-0002,2026-01-03T09:00:00Z,,14,57,open
+SYNTH-MISS-0003,,temperature,71,56,pending
