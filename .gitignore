@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 *.pyo
 .pytest_cache/
+*.exe
+*.o
+*.out
+build/

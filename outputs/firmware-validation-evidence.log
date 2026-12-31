@@ -1,0 +1,69 @@
+=== SWYNEX Task 02: Simulate Firmware — Validation Evidence Log ===
+Executed UTC: 2026-12-31T05:07:54Z
+Data Classification: synthetic (fictional practice data only)
+
+[T01] Normal input (Task 01 preceding output) — outputs/working-sensor-output.csv
+  Expected : 24/24 simulated reads pass (VS_OK), 13/24 exceed threshold, deterministic per-channel FSM states emitted
+  Observed : ticks=24, valid=24, invalid=0, exceeded=13, reconstructed=False
+  Channels : {'voltage': {'final_state': 'NORMAL', 'read_count': 8, 'exceedance_count': 4, 'consecutive_exceedances': 0, 'fault_count': 0, 'alert_active': False}, 'current': {'final_state': 'ALERT_TRIGGERED', 'read_count': 7, 'exceedance_count': 3, 'consecutive_exceedances': 1, 'fault_count': 0, 'alert_active': True}, 'temperature': {'final_state': 'ALARM_SUSTAINED', 'read_count': 9, 'exceedance_count': 6, 'consecutive_exceedances': 3, 'fault_count': 0, 'alert_active': True}}
+  Trace    :
+    tick=01 | SAMPLE-0001 | voltage     | 42V vs thr=60V (margin=-18) | INIT -> NORMAL                   | NOMINAL_MONITOR
+    tick=02 | SAMPLE-0002 | current     | 14A vs thr=57A (margin=-43) | INIT -> NORMAL                   | NOMINAL_MONITOR
+    tick=03 | SAMPLE-0003 | temperature | 71degC vs thr=56degC (margin=+15) | INIT -> ALERT_TRIGGERED          | RAISE_ALARM
+    tick=04 | SAMPLE-0004 | voltage     | 87V vs thr=48V (margin=+39) | NORMAL -> ALERT_TRIGGERED        | RAISE_ALARM
+    tick=05 | SAMPLE-0005 | temperature | 17degC vs thr=48degC (margin=-31) | ALERT_TRIGGERED -> RECOVERED     | CLEAR_ALARM
+    tick=06 | SAMPLE-0006 | temperature | 25degC vs thr=57degC (margin=-32) | RECOVERED -> NORMAL              | NOMINAL_MONITOR
+    tick=07 | SAMPLE-0007 | temperature | 82degC vs thr=59degC (margin=+23) | NORMAL -> ALERT_TRIGGERED        | RAISE_ALARM
+    tick=08 | SAMPLE-0008 | current     | 59A vs thr=42A (margin=+17) | NORMAL -> ALERT_TRIGGERED        | RAISE_ALARM
+    tick=09 | SAMPLE-0009 | voltage     | 73V vs thr=50V (margin=+23) | ALERT_TRIGGERED -> ALARM_SUSTAINED | HOLD_ALARM
+    tick=10 | SAMPLE-0010 | current     | 22A vs thr=40A (margin=-18) | ALERT_TRIGGERED -> RECOVERED     | CLEAR_ALARM
+    tick=11 | SAMPLE-0011 | voltage     | 36V vs thr=51V (margin=-15) | ALARM_SUSTAINED -> RECOVERED     | CLEAR_ALARM
+    tick=12 | SAMPLE-0012 | voltage     | 74V vs thr=57V (margin=+17) | RECOVERED -> ALERT_TRIGGERED     | RAISE_ALARM
+    tick=13 | SAMPLE-0013 | current     | 9A vs thr=57A (margin=-48) | RECOVERED -> NORMAL              | NOMINAL_MONITOR
+    tick=14 | SAMPLE-0014 | voltage     | 56V vs thr=51V (margin=+5) | ALERT_TRIGGERED -> ALARM_SUSTAINED | HOLD_ALARM
+    tick=15 | SAMPLE-0015 | temperature | 73degC vs thr=40degC (margin=+33) | ALERT_TRIGGERED -> ALARM_SUSTAINED | HOLD_ALARM
+    tick=16 | SAMPLE-0016 | voltage     | 19V vs thr=54V (margin=-35) | ALARM_SUSTAINED -> RECOVERED     | CLEAR_ALARM
+    tick=17 | SAMPLE-0017 | temperature | 6degC vs thr=41degC (margin=-35) | ALARM_SUSTAINED -> RECOVERED     | CLEAR_ALARM
+    tick=18 | SAMPLE-0018 | current     | 72A vs thr=51A (margin=+21) | NORMAL -> ALERT_TRIGGERED        | RAISE_ALARM
+    tick=19 | SAMPLE-0019 | temperature | 54degC vs thr=53degC (margin=+1) | RECOVERED -> ALERT_TRIGGERED     | RAISE_ALARM
+    tick=20 | SAMPLE-0020 | voltage     | 26V vs thr=52V (margin=-26) | RECOVERED -> NORMAL              | NOMINAL_MONITOR
+    tick=21 | SAMPLE-0021 | temperature | 92degC vs thr=52degC (margin=+40) | ALERT_TRIGGERED -> ALARM_SUSTAINED | HOLD_ALARM
+    tick=22 | SAMPLE-0022 | current     | 35A vs thr=50A (margin=-15) | ALERT_TRIGGERED -> RECOVERED     | CLEAR_ALARM
+    tick=23 | SAMPLE-0023 | current     | 52A vs thr=41A (margin=+11) | RECOVERED -> ALERT_TRIGGERED     | RAISE_ALARM
+    tick=24 | SAMPLE-0024 | temperature | 85degC vs thr=52degC (margin=+33) | ALARM_SUSTAINED -> ALARM_SUSTAINED | HOLD_ALARM
+  Status   : PASS
+  Artifacts: outputs/firmware-working-output.csv, outputs/firmware-working-output.json
+
+[T02] Missing or empty input — inputs/synthetic-empty-input.csv & inputs/synthetic-missing-input.csv
+  Expected : Empty CSV -> VS_ERR_EMPTY_INPUT; missing fields -> VS_ERR_MISSING_FIELD & FAULT state (no silent defaults)
+  Observed (empty)   : ticks=0, dataset_errors=['VS_ERR_EMPTY_INPUT: Dataset contains 0 sample records']
+  Observed (missing) : ticks=3, valid=0, invalid=3
+    tick=01 | SYNTH-MISS-0001 | voltage | read=VS_ERR_MISSING_FIELD | INIT -> FAULT | ENTER_FAULT_SAFE
+    tick=02 | SYNTH-MISS-0002 | UNSPECIFIED | read=VS_ERR_MISSING_FIELD | UNSPECIFIED -> FAULT | REJECT_UNKNOWN_CHANNEL
+    tick=03 | SYNTH-MISS-0003 | temperature | read=VS_ERR_MISSING_FIELD | INIT -> FAULT | ENTER_FAULT_SAFE
+  Status   : PASS
+
+[T03] Constraint violation — inputs/synthetic-constraint-violation.csv
+  Expected : 5/5 constraint violations fail simulated read and transition to FAULT / REJECT_UNKNOWN_CHANNEL
+  Observed : ticks=5, valid=0, invalid=5, read_codes=['VS_ERR_INVALID_TYPE', 'VS_ERR_OUT_OF_RANGE', 'VS_ERR_UNKNOWN_SENSOR']
+    tick=01 | SYNTH-VIOL-0001 | voltage | read=VS_ERR_OUT_OF_RANGE | INIT -> FAULT | ENTER_FAULT_SAFE | err=VS_ERR_OUT_OF_RANGE(value): value -5.0 V outside [0.0, 100.0] V
+    tick=02 | SYNTH-VIOL-0002 | temperature | read=VS_ERR_OUT_OF_RANGE | INIT -> FAULT | ENTER_FAULT_SAFE | err=VS_ERR_OUT_OF_RANGE(value): value 150.0 degC outside [-40.0, 125.0] degC
+    tick=03 | SYNTH-VIOL-0003 | current | read=VS_ERR_OUT_OF_RANGE | INIT -> FAULT | ENTER_FAULT_SAFE | err=VS_ERR_OUT_OF_RANGE(threshold): threshold -10.0 A must satisfy > 0.0 and <= 100.0 A
+    tick=04 | SYNTH-VIOL-0004 | pressure | read=VS_ERR_UNKNOWN_SENSOR | UNSPECIFIED -> FAULT | REJECT_UNKNOWN_CHANNEL | err=VS_ERR_UNKNOWN_SENSOR(sensor): Unknown sensor 'pressure'; expected one of ['current', 'temperature', 'voltage']
+    tick=05 | SYNTH-VIOL-0005 | voltage | read=VS_ERR_INVALID_TYPE | FAULT -> FAULT | ENTER_FAULT_SAFE | err=VS_ERR_INVALID_TYPE(timestamp): timestamp 'not-a-timestamp' is not valid ISO-8601 UTC; VS_ERR_UNKNOWN_STATUS(status): Unknown status 'unknown_state'; expected one of ['closed', 'open', 'pending']
+  Status   : PASS
+
+[T04] Boundary equality & fault recovery — inputs/synthetic-firmware-boundary.csv
+  Expected : value==threshold stays NORMAL (50==50 V, -40==-40 degC), 125>100 triggers ALERT_TRIGGERED, missing enters FAULT, valid sample recovers to NORMAL
+  Observed : ticks=5, valid=4, invalid=1, states=['NORMAL', 'NORMAL', 'ALERT_TRIGGERED', 'FAULT', 'NORMAL']
+    tick=01 | SYNTH-FW-0001 | voltage | read=VS_OK | INIT -> NORMAL | NOMINAL_MONITOR
+    tick=02 | SYNTH-FW-0002 | temperature | read=VS_OK | INIT -> NORMAL | NOMINAL_MONITOR
+    tick=03 | SYNTH-FW-0003 | temperature | read=VS_OK | NORMAL -> ALERT_TRIGGERED | RAISE_ALARM
+    tick=04 | SYNTH-FW-0004 | temperature | read=VS_ERR_MISSING_FIELD | ALERT_TRIGGERED -> FAULT | ENTER_FAULT_SAFE
+    tick=05 | SYNTH-FW-0005 | temperature | read=VS_OK | FAULT -> NORMAL | NOMINAL_MONITOR
+  Status   : PASS
+
+[T05] Preceding baseline reconstruction & C99 HAL firmware parity
+  Expected : Missing Task 01 output reconstructs cleanly from practice-data.csv; compiled C99 binary matches Python FSM on T01-T04
+  Observed : baseline_fallback=OK; c99_compile_and_parity=(T01=MATCH, T02-missing=MATCH, T03=MATCH, T04=MATCH, T02-empty=MATCH)
+  Status   : PASS

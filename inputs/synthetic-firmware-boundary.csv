@@ -1,0 +1,6 @@
+sample_id,timestamp,sensor,value,threshold,status
+SYNTH-FW-0001,2026-01-04T08:00:00Z,voltage,50,50,open
+SYNTH-FW-0002,2026-01-04T09:00:00Z,temperature,-40,-40,closed
+SYNTH-FW-0003,2026-01-04T10:00:00Z,temperature,125,100,open
+SYNTH-FW-0004,2026-01-04T11:00:00Z,temperature,,100,pending
+SYNTH-FW-0005,2026-01-04T12:00:00Z,temperature,45,100,closed
