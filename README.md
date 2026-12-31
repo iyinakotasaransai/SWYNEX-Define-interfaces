@@ -1,6 +1,4 @@
-# Embedded Systems Internship — Task 01: Define Interfaces
-
-**Project:** Simulated Sensor Monitor (`SWYNEX-EMB-V2-TASK01`)  
+**Project:** Simulated Sensor Monitor (`SWYNEX-EMB-V2`)  
 **Data Notice:** All datasets, test fixtures, and outputs in this repository are **synthetic / fictional practice data**. No passwords, API keys, credentials, or real customer/student records are included.
 
 ---
